@@ -1,0 +1,734 @@
+:root {
+  --overlay-opacity: 0.95;
+  --bg-hud: rgba(10, 14, 22, 0.85);
+  --bg-card: rgba(18, 24, 38, 0.65);
+  --border-neon: rgba(0, 230, 255, 0.3);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --neon-cyan: #00f2fe;
+  --neon-purple: #9d4edd;
+  --neon-green: #00f59b;
+  --neon-red: #ff3366;
+  --neon-yellow: #ffbe0b;
+  --neon-blue: #3a86ff;
+  --neon-pink: #ff007f;
+  --text-main: #f0f6fc;
+  --text-muted: #8b9bb4;
+  --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: var(--font-body);
+  color: var(--text-main);
+}
+
+.overlay-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: var(--overlay-opacity);
+  transition: opacity 0.15s ease-out;
+  position: relative;
+  background: transparent !important;
+}
+
+/* ==========================================================
+   HEADER & SETUP TOOLBAR
+   ========================================================== */
+.setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: var(--bg-hud);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-neon);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 242, 254, 0.15);
+  transition: all 0.25s ease;
+  z-index: 50;
+}
+
+.drag-handle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: grab;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.6; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+}
+
+.badge {
+  font-family: var(--font-display);
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 51, 102, 0.2);
+  color: var(--neon-red);
+  border: 1px solid rgba(255, 51, 102, 0.4);
+  letter-spacing: 0.5px;
+}
+
+.badge.connected {
+  background: rgba(0, 245, 155, 0.2);
+  color: var(--neon-green);
+  border-color: rgba(0, 245, 155, 0.4);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.control-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* Opacity Slider */
+.opacity-group input[type="range"] {
+  width: 55px;
+  height: 4px;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.opacity-group input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-cyan);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.opacity-group input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+.value-display {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--neon-cyan);
+  min-width: 26px;
+}
+
+/* Pills & Buttons */
+.scale-group, .layout-group, .skin-group {
+  display: flex;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pill-btn:hover {
+  color: #fff;
+}
+
+.pill-btn.active {
+  background: var(--neon-cyan);
+  color: #050a12;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+/* Skin pills */
+.skin-group .pill-btn.active {
+  background: #ffffff;
+  color: #0c0c0c;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+/* Borderless clean button */
+.borderless-btn {
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.borderless-btn.active {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-color: #fff;
+}
+
+.sim-btn {
+  border: 1px dashed var(--neon-purple);
+  color: #d8b4fe;
+}
+
+.sim-btn.active {
+  background: var(--neon-purple);
+  color: #fff;
+  border-style: solid;
+  box-shadow: 0 0 12px rgba(157, 78, 221, 0.6);
+}
+
+/* Lock Button */
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(157, 78, 221, 0.2));
+  border: 1px solid var(--neon-cyan);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+}
+
+.action-btn:hover {
+  background: var(--neon-cyan);
+  color: #050a12;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+  transform: translateY(-1px);
+}
+
+/* Window Actions */
+.window-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.close-btn:hover {
+  background: var(--neon-red);
+  color: #fff;
+  border-color: var(--neon-red);
+  box-shadow: 0 0 10px var(--neon-red);
+}
+
+/* ==========================================================
+   VIEWPORT & PURE CONTROLLER / BORDERLESS RULES
+   ========================================================== */
+.viewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  position: relative;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.controller-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(var(--overlay-scale, 1.0));
+  transform-origin: center center;
+  transition: transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+/* Default Setup Mode styling with optional subtle border */
+body.mode-framed .setup-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+body.mode-framed .viewport {
+  background: rgba(10, 14, 22, 0.25) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-top: none !important;
+  border-radius: 0 0 10px 10px;
+}
+
+/* Clean / Pure Controller Mode:
+   NO top bar, NO banners, NO text, NO borders - ONLY the controller itself! */
+body.mode-clean .setup-header,
+body.mode-locked .setup-header,
+body.mode-clean .locked-indicator,
+body.mode-locked .locked-indicator,
+body.mode-clean .hud-toast,
+body.mode-locked .hud-toast {
+  display: none !important;
+}
+
+body.mode-clean .viewport,
+body.mode-locked .viewport,
+body.mode-clean .overlay-container,
+body.mode-locked .overlay-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Allow dragging the controller directly by clicking on it in Setup Mode */
+body.mode-setup .controller-stage {
+  -webkit-app-region: drag;
+  cursor: grab;
+}
+
+body.mode-setup .controller-stage:active {
+  cursor: grabbing;
+}
+
+body.mode-locked .controller-stage {
+  -webkit-app-region: no-drag;
+  cursor: default;
+}
+
+/* In-Game HUD Toast Notification */
+.hud-toast {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: rgba(12, 16, 24, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+  z-index: 100;
+}
+
+.hud-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hud-toast-icon {
+  font-size: 11px;
+}
+
+/* ==========================================================
+   MODERN SKIN (1:1 GamepadViewer Authentic White & Dark Layout)
+   ========================================================== */
+.modern-skin {
+  width: 100%;
+  height: 100%;
+  max-width: 680px;
+  max-height: 560px;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.7));
+}
+
+.modern-body {
+  transition: fill 0.2s, stroke 0.2s;
+}
+
+.modern-top-plate {
+  fill: #181818;
+}
+
+/* Triggers (LT & RT) */
+.modern-trigger-wing {
+  transition: transform 0.05s ease-out;
+  will-change: transform;
+}
+
+.modern-trigger-path {
+  transition: fill 0.06s;
+}
+
+.modern-trigger-wing.active .modern-trigger-path {
+  fill: #ffffff !important;
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.9));
+}
+
+/* Bumpers (LB & RB) */
+.modern-bumper {
+  transition: fill 0.06s;
+}
+
+.modern-bumper.active .bumper-cap {
+  fill: #ffffff !important;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
+}
+
+/* Xbox Guide Jewel */
+.jewel-bg {
+  transition: all 0.1s;
+}
+
+.modern-guide-jewel.active .jewel-bg {
+  filter: drop-shadow(0 0 24px rgba(255, 255, 255, 1));
+}
+
+/* Center Buttons */
+.center-btn-disc {
+  transition: all 0.06s;
+}
+
+.modern-center-icon-btn.active .center-btn-disc {
+  fill: #ffffff !important;
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.85));
+}
+
+.modern-center-icon-btn.active polygon,
+.modern-center-icon-btn.active rect,
+.modern-center-icon-btn.active path {
+  fill: #111111 !important;
+}
+
+/* D-Pad (Up, Down, Left, Right) */
+.modern-dpad-arm {
+  fill: #181818;
+  cursor: pointer;
+  transition: fill 0.05s ease-out;
+}
+
+.modern-dpad-arm.active {
+  fill: #ffffff !important;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
+}
+
+/* Thumbsticks */
+.modern-stick-cap {
+  transition: transform 0.03s cubic-bezier(0.1, 0.9, 0.2, 1);
+  will-change: transform;
+}
+
+.stick-cap-disc {
+  transition: stroke 0.08s;
+}
+
+.modern-stick-cap.active .stick-cap-disc {
+  stroke: #ffffff !important;
+  stroke-width: 3.5px;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.95));
+}
+
+.modern-stick-cap.active .stick-center-dish {
+  fill: #ffffff !important;
+}
+
+/* ABXY Face Buttons */
+.modern-btn-disc {
+  fill: #141414;
+  stroke: #0a0a0a;
+  stroke-width: 1.5px;
+  transition: all 0.06s;
+}
+
+.modern-btn-glyph {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 25px;
+  font-weight: 900;
+  pointer-events: none;
+  transition: fill 0.06s;
+}
+
+.glyph-a { fill: #2ecc71; }
+.glyph-b { fill: #e74c3c; }
+.glyph-x { fill: #3498db; }
+.glyph-y { fill: #f1c40f; }
+
+/* Active (Pressed) Face Buttons turn solid pure white with dark text */
+.modern-btn-cluster.active .modern-btn-disc {
+  fill: #ffffff !important;
+  stroke: #ffffff !important;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.95));
+}
+
+.modern-btn-cluster.active .modern-btn-glyph {
+  fill: #111111 !important;
+}
+
+.modern-btn-cluster.active .modern-ps-glyph {
+  stroke: #111111 !important;
+}
+
+/* Touchpad */
+.modern-touchpad .touchpad-surface {
+  transition: all 0.08s;
+}
+
+.modern-touchpad.active .touchpad-surface {
+  fill: #ffffff !important;
+  stroke: #ffffff !important;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.9));
+}
+
+/* ==========================================================
+   CYBER HUD SKIN (Futuristic Sci-Fi Neon)
+   ========================================================== */
+.cyber-skin {
+  width: 100%;
+  height: 100%;
+  max-width: 540px;
+  max-height: 380px;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.8));
+}
+
+.cyber-skin .controller-body {
+  stroke: var(--border-neon);
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.12));
+}
+
+.cyber-skin .body-seam {
+  fill: none;
+  stroke: rgba(0, 242, 254, 0.2);
+  stroke-width: 1.5px;
+}
+
+.cyber-skin .trigger-box {
+  fill: rgba(14, 20, 32, 0.85);
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1.5px;
+  transition: all 0.1s;
+}
+
+.cyber-skin .trigger-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.cyber-skin .trigger-group.active .trigger-box {
+  stroke: var(--neon-cyan);
+  filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.7));
+}
+
+.cyber-skin .trigger-group.active .trigger-label {
+  fill: #fff;
+  font-weight: 900;
+}
+
+.cyber-skin .bumper-btn {
+  fill: rgba(18, 25, 40, 0.9);
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1.5px;
+  transition: all 0.08s;
+}
+
+.cyber-skin .bumper-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.cyber-skin .bumper-btn.active {
+  fill: var(--neon-cyan);
+  stroke: #fff;
+  filter: drop-shadow(0 0 14px var(--neon-cyan));
+}
+
+.cyber-skin .bumper-btn.active + .bumper-label {
+  fill: #050a12;
+  font-weight: 900;
+}
+
+.cyber-skin .stick-ring {
+  fill: rgba(8, 12, 20, 0.85);
+  stroke: rgba(0, 242, 254, 0.3);
+  stroke-width: 2px;
+}
+
+.cyber-skin .stick-cap {
+  transition: transform 0.03s cubic-bezier(0.1, 0.9, 0.2, 1);
+  will-change: transform;
+}
+
+.cyber-skin .stick-cap-outer {
+  fill: #161e30;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.5px;
+}
+
+.cyber-skin .stick-cap-inner {
+  fill: #0f1624;
+  stroke: rgba(0, 242, 254, 0.25);
+  stroke-width: 1px;
+}
+
+.cyber-skin .stick-text {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--text-muted);
+}
+
+.cyber-skin .stick-cap.active .stick-cap-outer {
+  stroke: var(--neon-cyan);
+  fill: #1d2c46;
+  filter: drop-shadow(0 0 14px var(--neon-cyan));
+}
+
+.cyber-skin .stick-cap.active .stick-text {
+  fill: var(--neon-cyan);
+  font-weight: 900;
+}
+
+.cyber-skin .dpad-backing {
+  fill: rgba(8, 12, 20, 0.9);
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 1.5px;
+}
+
+.cyber-skin .dpad-arm {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 1px;
+  transition: all 0.06s;
+}
+
+.cyber-skin .dpad-arm.active {
+  fill: var(--neon-cyan);
+  stroke: #fff;
+  filter: drop-shadow(0 0 12px var(--neon-cyan));
+}
+
+.cyber-skin .btn-face {
+  fill: rgba(14, 20, 32, 0.95);
+  stroke-width: 2px;
+  transition: all 0.06s;
+}
+
+.cyber-skin .btn-text {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cyber-skin .btn-face-a { stroke: var(--neon-green); }
+.cyber-skin .btn-a .btn-text { fill: var(--neon-green); }
+.cyber-skin .btn-a.active .btn-face-a {
+  fill: var(--neon-green);
+  stroke: #fff;
+  filter: drop-shadow(0 0 16px var(--neon-green));
+}
+.cyber-skin .btn-a.active .btn-text { fill: #050a12; }
+
+.cyber-skin .btn-face-b { stroke: var(--neon-red); }
+.cyber-skin .btn-b .btn-text { fill: var(--neon-red); }
+.cyber-skin .btn-b.active .btn-face-b {
+  fill: var(--neon-red);
+  stroke: #fff;
+  filter: drop-shadow(0 0 16px var(--neon-red));
+}
+.cyber-skin .btn-b.active .btn-text { fill: #050a12; }
+
+.cyber-skin .btn-face-x { stroke: var(--neon-blue); }
+.cyber-skin .btn-x .btn-text { fill: var(--neon-blue); }
+.cyber-skin .btn-x.active .btn-face-x {
+  fill: var(--neon-blue);
+  stroke: #fff;
+  filter: drop-shadow(0 0 16px var(--neon-blue));
+}
+.cyber-skin .btn-x.active .btn-text { fill: #050a12; }
+
+.cyber-skin .btn-face-y { stroke: var(--neon-yellow); }
+.cyber-skin .btn-y .btn-text { fill: var(--neon-yellow); }
+.cyber-skin .btn-y.active .btn-face-y {
+  fill: var(--neon-yellow);
+  stroke: #fff;
+  filter: drop-shadow(0 0 16px var(--neon-yellow));
+}
+.cyber-skin .btn-y.active .btn-text { fill: #050a12; }

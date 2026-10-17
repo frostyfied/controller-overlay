@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+.vscode/
+.idea/
+*.log
+overlay-settings.json
+test-overlay-settings.json
+.DS_Store
+Thumbs.db

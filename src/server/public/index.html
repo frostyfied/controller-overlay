@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controller Overlay - Web Control Center</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <!-- Top Header Navigation -->
+    <header class="dash-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1 class="brand-title">CONTROLLER OVERLAY</h1>
+        <span class="brand-tag">WEB CONTROL CENTER</span>
+      </div>
+
+      <div class="status-indicator">
+        <span id="conn-dot" class="conn-dot"></span>
+        <span id="conn-text" class="conn-text">SEARCHING OVERLAY...</span>
+      </div>
+    </header>
+
+    <!-- Hero Big Toggle: Click-Through Gaming Lock -->
+    <section class="hero-lock-banner">
+      <div class="lock-card" id="lock-toggle-card">
+        <div class="lock-info">
+          <div class="lock-status-badge" id="lock-badge">SETUP MODE</div>
+          <h2 class="lock-heading" id="lock-heading">Overlay Is Interactive (Setup Mode)</h2>
+          <p class="lock-subtext" id="lock-desc">
+            Clicks are currently intercepted so you can move and resize the overlay. Click below to lock it into click-through mode for Rocket League or any other game.
+          </p>
+        </div>
+        <button id="btn-toggle-lock" class="btn-lock-action">
+          <span class="btn-lock-icon" id="btn-lock-icon">🔒</span>
+          <span id="btn-lock-text">ENABLE GAME CLICK-THROUGH</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Section: Live Preview Mirror + Controls -->
+    <div class="dash-grid">
+      
+      <!-- Left Column: Live Controller Mirror Preview -->
+      <section class="dash-card mirror-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">🎮</span> LIVE INPUT MIRROR
+          </div>
+          <span id="mirror-status" class="badge">DISCONNECTED</span>
+        </div>
+        
+        <div class="mirror-viewport">
+          <div id="mirror-stage" class="mirror-stage">
+            <!-- Dynamically rendered SVG controller mirror -->
+          </div>
+        </div>
+
+        <div class="mirror-footer">
+          <span id="detected-model">Controller: None detected</span>
+          <button id="btn-sim-toggle" class="btn-secondary sim-btn">START TEST DEMO</button>
+        </div>
+      </section>
+
+      <!-- Right Column: Settings & Live Tweaks -->
+      <section class="dash-card controls-card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">⚡</span> OVERLAY SETTINGS
+          </div>
+          <span class="badge badge-accent">LIVE SYNC (0ms)</span>
+        </div>
+
+        <!-- Opacity Setting -->
+        <div class="setting-row">
+          <div class="setting-header">
+            <label for="opacity-slider" class="setting-label">OVERLAY OPACITY</label>
+            <span id="opacity-val-badge" class="setting-val">95%</span>
+          </div>
+          <input type="range" id="opacity-slider" min="15" max="100" value="95" class="slider" />
+          <div class="quick-presets">
+            <button class="preset-btn" data-preset="opacity" data-val="0.25">25%</button>
+            <button class="preset-btn" data-preset="opacity" data-val="0.50">50%</button>
+            <button class="preset-btn" data-preset="opacity" data-val="0.75">75%</button>
+            <button class="preset-btn" data-preset="opacity" data-val="0.95">95%</button>
+            <button class="preset-btn" data-preset="opacity" data-val="1.00">100%</button>
+          </div>
+        </div>
+
+        <!-- Size / Scale Setting -->
+        <div class="setting-row">
+          <div class="setting-header">
+            <label for="scale-slider" class="setting-label">DISPLAY SIZE / SCALE</label>
+            <span id="scale-val-badge" class="setting-val">100%</span>
+          </div>
+          <input type="range" id="scale-slider" min="50" max="150" value="100" class="slider" />
+          <div class="quick-presets">
+            <button class="preset-btn" data-preset="scale" data-val="0.75">Small (75%)</button>
+            <button class="preset-btn" data-preset="scale" data-val="1.00">Normal (100%)</button>
+            <button class="preset-btn" data-preset="scale" data-val="1.25">Large (125%)</button>
+          </div>
+        </div>
+
+        <!-- Skin Selector -->
+        <div class="setting-row">
+          <div class="setting-header">
+            <span class="setting-label">CONTROLLER SKIN</span>
+          </div>
+          <div class="button-toggle-group">
+            <button class="toggle-btn active" data-skin="white" id="btn-skin-white">
+              <span class="toggle-title">WHITE</span>
+              <span class="toggle-desc">GamepadViewer Authentic White Edition</span>
+            </button>
+            <button class="toggle-btn" data-skin="dark" id="btn-skin-dark">
+              <span class="toggle-title">DARK</span>
+              <span class="toggle-desc">GamepadViewer Matte Black Edition</span>
+            </button>
+            <button class="toggle-btn" data-skin="cyber" id="btn-skin-cyber">
+              <span class="toggle-title">CYBER HUD</span>
+              <span class="toggle-desc">Futuristic Sci-Fi Neon + Analog Meters</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Layout Selector -->
+        <div class="setting-row">
+          <div class="setting-header">
+            <span class="setting-label">BUTTON LAYOUT</span>
+          </div>
+          <div class="segment-pill-group">
+            <button class="seg-btn active" data-layout="auto">AUTO-DETECT</button>
+            <button class="seg-btn" data-layout="xbox">XBOX</button>
+            <button class="seg-btn" data-layout="playstation">PLAYSTATION</button>
+          </div>
+        </div>
+
+        <!-- Pure Controller / Borderless Mode -->
+        <div class="setting-row">
+          <div class="setting-header">
+            <span class="setting-label">WINDOW STYLE</span>
+          </div>
+          <div class="segment-pill-group">
+            <button class="seg-btn active" data-border="clean" id="btn-style-clean">CLEAN (NO BORDERS / FLOATING)</button>
+            <button class="seg-btn" data-border="boxed" id="btn-style-boxed">BOXED FRAME</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- OBS Browser Source & Standalone Web Mode Callout -->
+    <section class="obs-card">
+      <div class="obs-header">
+        <span class="icon" style="font-size: 26px;">📺</span>
+        <div>
+          <div class="obs-title">OBS STUDIO / STREAMLABS BROWSER SOURCE (ZERO DESKTOP APP)</div>
+          <div class="obs-desc">Prefer not to use the desktop window? Add this URL as a Browser Source in OBS for a 100% transparent, hardware-accelerated overlay that never blocks clicks or game capture.</div>
+        </div>
+      </div>
+      <div class="obs-link-box">
+        <code id="obs-url">http://localhost:4848/overlay</code>
+        <a href="/overlay" target="_blank" class="btn-lock-action" style="padding: 8px 16px; font-size: 11px; text-decoration: none;">OPEN OVERLAY IN NEW TAB ↗</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Shared Controller View vector rendering engine -->
+  <script src="/shared/controller-view.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

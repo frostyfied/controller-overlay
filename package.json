@@ -1,0 +1,29 @@
+{
+  "name": "controller-overlay",
+  "version": "1.0.0",
+  "description": "Minimal, high-visibility in-game controller overlay for Xbox & PlayStation with auto-detection, customizable opacity, and click-through mode.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node src/server/standalone.js",
+    "obs": "node src/server/standalone.js",
+    "test": "node test/sanity-check.js && node test/test-gamepad.js && node test/test-controller-view.js && node test/test-toolbar-mode.js && node test/test-settings.js && node test/test-server.js"
+  },
+  "keywords": [
+    "controller",
+    "overlay",
+    "gamepad",
+    "xbox",
+    "playstation",
+    "gaming",
+    "hud"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^44.9.0"
+  },
+  "dependencies": {
+    "ws": "^8.22.0"
+  }
+}

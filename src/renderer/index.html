@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In-Game Controller Overlay</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="mode-setup">
+  <div id="overlay-root" class="overlay-container">
+    
+    <!-- Top Setup Toolbar (Hidden in Locked Mode) -->
+    <header id="setup-header" class="setup-header">
+      <div class="drag-handle" title="Drag to reposition overlay">
+        <span class="status-dot"></span>
+        <span class="title">CONTROLLER HUD</span>
+        <span id="detected-badge" class="badge">DISCONNECTED</span>
+      </div>
+
+      <div class="header-controls">
+        <!-- Opacity Slider -->
+        <div class="control-group opacity-group" title="Adjust overlay transparency (or Ctrl+Shift+Up/Down)">
+          <span class="control-label">OPACITY</span>
+          <input type="range" id="opacity-slider" min="15" max="100" value="95" />
+          <span id="opacity-val" class="value-display">95%</span>
+        </div>
+
+        <!-- Scale Selector -->
+        <div class="control-group scale-group" title="Adjust controller display scale">
+          <span class="control-label">SIZE</span>
+          <button class="pill-btn pill-scale" data-scale="0.8" title="Small (80%)">S</button>
+          <button class="pill-btn pill-scale active" data-scale="1.0" title="Medium (100%)">M</button>
+          <button class="pill-btn pill-scale" data-scale="1.2" title="Large (120%)">L</button>
+        </div>
+
+        <!-- Skin Selector -->
+        <div class="control-group skin-group" title="Select controller skin">
+          <button class="pill-btn active" data-skin="white" id="btn-skin-white" title="GamepadViewer Authentic White skin">WHITE</button>
+          <button class="pill-btn" data-skin="dark" id="btn-skin-dark" title="GamepadViewer Matte Black skin">DARK</button>
+          <button class="pill-btn" data-skin="cyber" id="btn-skin-cyber" title="Sci-Fi Cyber HUD skin">CYBER</button>
+        </div>
+
+        <!-- Borderless / Pure Controller Toggle -->
+        <button id="btn-borderless" class="pill-btn borderless-btn active" title="Hide window frame & borders">CLEAN</button>
+
+        <!-- Web Dashboard Link -->
+        <button id="btn-open-dashboard" class="pill-btn dash-btn" title="Open Web Control Center in Browser (http://localhost:4848)">🌐 WEB DASH</button>
+
+        <!-- Layout Selector -->
+        <div class="control-group layout-group">
+          <button class="pill-btn active" data-layout="auto" id="btn-layout-auto" title="Auto-detect controller">AUTO</button>
+          <button class="pill-btn" data-layout="xbox" id="btn-layout-xbox" title="Xbox layout">XBOX</button>
+          <button class="pill-btn" data-layout="playstation" id="btn-layout-ps" title="PlayStation layout">PS</button>
+        </div>
+
+        <!-- Input Simulator Toggle -->
+        <button id="btn-simulator" class="pill-btn sim-btn" title="Toggle Demo Input Simulator (test without controller)">TEST DEMO</button>
+
+        <!-- Lock Button -->
+        <button id="btn-lock" class="action-btn lock-btn" title="Lock & pass clicks through to game (Ctrl+Shift+L)">
+          <svg class="icon" viewBox="0 0 24 24" width="14" height="14">
+            <path fill="currentColor" d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 10 0v2h1zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3z"/>
+          </svg>
+          <span>LOCK</span>
+        </button>
+
+        <!-- Window Actions -->
+        <div class="window-actions">
+          <button id="btn-minimize" class="icon-btn" title="Minimize">−</button>
+          <button id="btn-close" class="icon-btn close-btn" title="Close">×</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Controller Canvas Viewport (Clean, pure controller only) -->
+    <main id="viewport" class="viewport">
+      <div id="controller-stage" class="controller-stage">
+        <!-- Controller SVGs dynamically rendered by ControllerView -->
+      </div>
+    </main>
+
+    <!-- In-Game HUD Toast Notification -->
+    <div id="hud-toast" class="hud-toast">
+      <span class="hud-toast-icon">⚡</span>
+      <span class="hud-toast-msg">NOTIFICATION</span>
+    </div>
+  </div>
+
+  <script src="js/gamepad.js"></script>
+  <script src="js/controller-view.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

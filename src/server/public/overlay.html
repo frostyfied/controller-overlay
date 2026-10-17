@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controller Overlay - OBS Browser Source</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .overlay-viewport {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: var(--overlay-opacity, 1.0);
+      transition: opacity 0.15s ease;
+    }
+    .controller-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(var(--overlay-scale, 1.0));
+      transform-origin: center center;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .controller-svg {
+      max-width: 95vw;
+      max-height: 95vh;
+      filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.4));
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-viewport" id="viewport">
+    <div class="controller-stage" id="stage">
+      <!-- Controller SVG rendered dynamically -->
+    </div>
+  </div>
+
+  <script src="/shared/controller-view.js"></script>
+  <script src="/shared/gamepad.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const stage = document.getElementById('stage');
+      const viewport = document.getElementById('viewport');
+      const params = new URLSearchParams(window.location.search);
+
+      let currentSkin = params.get('skin') || 'white';
+      let currentLayout = params.get('layout') || 'auto';
+      let currentScale = parseFloat(params.get('scale')) || 1.0;
+      let currentOpacity = parseFloat(params.get('opacity')) || 1.0;
+
+      // Apply initial query styles
+      viewport.style.setProperty('--overlay-opacity', currentOpacity);
+      stage.style.setProperty('--overlay-scale', currentScale);
+
+      // Initialize Controller View
+      const controllerView = new ControllerView(stage, currentSkin);
+      if (currentLayout !== 'auto') {
+        controllerView.setLayout(currentLayout);
+      }
+
+      // 1. Connect to WebSocket for live server sync
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}`;
+      let ws = null;
+
+      function connectWS() {
+        try {
+          ws = new WebSocket(wsUrl);
+          ws.onopen = () => console.log('[Overlay] Connected to overlay server');
+          ws.onmessage = (event) => {
+            try {
+              const msg = JSON.parse(event.data);
+              if (msg.type === 'state:init' || msg.type === 'state:update') {
+                const s = msg.data;
+                if (!params.has('skin') && s.skin) {
+                  controllerView.setSkin(s.skin === 'modern' ? 'white' : s.skin);
+                }
+                if (!params.has('layout') && s.effectiveLayout) {
+                  controllerView.setLayout(s.effectiveLayout);
+                }
+                if (!params.has('scale') && s.scale) {
+                  stage.style.setProperty('--overlay-scale', s.scale);
+                }
+                if (!params.has('opacity') && s.opacity !== undefined) {
+                  viewport.style.setProperty('--overlay-opacity', s.opacity);
+                }
+              } else if (msg.type === 'input:frame') {
+                controllerView.update(msg.data);
+              }
+            } catch (err) {
+              console.warn('[Overlay] Message parse error:', err);
+            }
+          };
+          ws.onclose = () => {
+            setTimeout(connectWS, 2000);
+          };
+        } catch (e) {
+          console.warn('[Overlay] WS init error:', e);
+        }
+      }
+
+      connectWS();
+
+      // 2. Direct browser gamepad polling as fallback/standalone reader
+      if (typeof GamepadEngine !== 'undefined') {
+        const gamepad = new GamepadEngine({
+          deadzone: 0.08,
+          onConnectionChange: (connected, pad, layout) => {
+            if (params.get('layout') !== 'xbox' && params.get('layout') !== 'playstation') {
+              controllerView.setLayout(layout);
+            }
+          },
+          onStateChange: (state, layout) => {
+            if (params.get('layout') !== 'xbox' && params.get('layout') !== 'playstation') {
+              controllerView.setLayout(layout);
+            }
+            controllerView.update(state);
+            // Optionally broadcast to other tabs if connected
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'input:frame', data: state }));
+            }
+          }
+        });
+        gamepad.start();
+      }
+    });
+  </script>
+</body>
+</html>
