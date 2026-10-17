@@ -39,5 +39,37 @@ contextBridge.exposeInMainWorld('overlayAPI', {
     const subscription = (_event, locked) => callback(locked);
     ipcRenderer.on('overlay:lock-toggled', subscription);
     return () => ipcRenderer.removeListener('overlay:lock-toggled', subscription);
+  },
+
+  // Native background XInput frames from Main Process
+  onInputFrame: (callback) => {
+    const subscription = (_event, frame) => callback(frame);
+    ipcRenderer.on('overlay:input-frame', subscription);
+    return () => ipcRenderer.removeListener('overlay:input-frame', subscription);
+  },
+
+  // Gamepad status from Main Process
+  onGamepadStatus: (callback) => {
+    const subscription = (_event, status) => callback(status);
+    ipcRenderer.on('overlay:gamepad-status', subscription);
+    return () => ipcRenderer.removeListener('overlay:gamepad-status', subscription);
+  }
+});
+
+contextBridge.exposeInMainWorld('controlCenterAPI', {
+  sendCommand: (command, value) => {
+    ipcRenderer.send('control-center:command', { command, value });
+  },
+  getInitialState: () => ipcRenderer.invoke('control-center:get-state'),
+  hide: () => ipcRenderer.send('control-center:hide'),
+  onStateUpdate: (callback) => {
+    const subscription = (_event, state) => callback(state);
+    ipcRenderer.on('control-center:state-update', subscription);
+    return () => ipcRenderer.removeListener('control-center:state-update', subscription);
+  },
+  onInputFrame: (callback) => {
+    const subscription = (_event, frame) => callback(frame);
+    ipcRenderer.on('control-center:input-frame', subscription);
+    return () => ipcRenderer.removeListener('control-center:input-frame', subscription);
   }
 });

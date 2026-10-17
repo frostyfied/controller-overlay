@@ -5,7 +5,8 @@ const { WebSocketServer } = require('ws');
 
 class DashboardServer {
   constructor(options = {}) {
-    this.port = options.port || 4848;
+    this.port = options.port ?? 4848;
+    this.host = options.host || '127.0.0.1';
     this.publicDir = path.join(__dirname, '../server/public');
     this.httpServer = null;
     this.wss = null;
@@ -52,17 +53,41 @@ class DashboardServer {
   start() {
     return new Promise((resolve, reject) => {
       this.httpServer = http.createServer((req, res) => {
-        let reqUrl = req.url.split('?')[0];
+        let reqUrl;
+        try {
+          reqUrl = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+        } catch (_err) {
+          res.writeHead(400, { 'Content-Type': 'text/plain' });
+          res.end('400 Bad Request');
+          return;
+        }
         if (reqUrl === '/' || reqUrl === '') reqUrl = '/index.html';
         if (reqUrl === '/overlay') reqUrl = '/overlay.html';
 
-        const safePath = path.normalize(reqUrl).replace(/^(\.\.[\/\\])+/, '');
-        let filePath = path.join(this.publicDir, safePath);
+        const resolveInside = (root, relativePath) => {
+          const resolvedRoot = path.resolve(root);
+          const resolvedFile = path.resolve(resolvedRoot, relativePath.replace(/^[/\\]+/, ''));
+          const relative = path.relative(resolvedRoot, resolvedFile);
+          if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+            return null;
+          }
+          return resolvedFile;
+        };
+
+        let filePath;
 
         // Serve common shared files (like controller-view.js) if requested
         if (reqUrl.startsWith('/shared/')) {
           const sharedFile = reqUrl.replace('/shared/', '');
-          filePath = path.join(__dirname, '../renderer/js', sharedFile);
+          filePath = resolveInside(path.join(__dirname, '../renderer/js'), sharedFile);
+        } else {
+          filePath = resolveInside(this.publicDir, reqUrl);
+        }
+
+        if (!filePath) {
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          res.end('404 Not Found');
+          return;
         }
 
         const ext = path.extname(filePath).toLowerCase();
@@ -123,8 +148,8 @@ class DashboardServer {
         });
       });
 
-      this.httpServer.listen(this.port, '0.0.0.0', () => {
-        console.log(`[DashboardServer] Local web control dashboard running at http://localhost:${this.port}`);
+      this.httpServer.listen(this.port, this.host, () => {
+        console.log(`[DashboardServer] Web control dashboard running at http://${this.host}:${this.port}`);
         resolve(`http://localhost:${this.port}`);
       });
     });

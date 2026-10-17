@@ -6,7 +6,9 @@
 
 class GamepadEngine {
   constructor(options = {}) {
-    this.deadzone = options.deadzone || 0.08;
+    this.deadzone = Number.isFinite(options.deadzone)
+      ? Math.max(0, Math.min(0.99, options.deadzone))
+      : 0.08;
     this.onStateChange = options.onStateChange || null;
     this.onConnectionChange = options.onConnectionChange || null;
 

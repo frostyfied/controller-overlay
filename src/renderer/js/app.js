@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let simulatorTimer = null;
   let toastTimer = null;
   let lastStreamTime = 0;
+  let nativeInputActive = false;
 
   // In-Game HUD Toast System
   function showToast(message, icon = '⚡') {
@@ -48,6 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const gamepadEngine = new GamepadEngine({
     deadzone: 0.08,
     onConnectionChange: (connected, gamepad, effectiveLayout) => {
+      if (nativeInputActive && !gamepadEngine.isSimulating) return;
       console.log(`[App] Gamepad status changed: connected=${connected}, layout=${effectiveLayout}`);
       controllerView.setLayout(effectiveLayout);
 
@@ -68,12 +70,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.overlayAPI.sendGamepadStatus({
           connected,
           id: gamepad ? gamepad.id : 'None',
+          source: gamepadEngine.isSimulating ? 'simulator' : 'browser',
           layout: effectiveLayout,
           isSimulating: gamepadEngine.isSimulating
         });
       }
     },
     onStateChange: (state, layout) => {
+      if (nativeInputActive && !gamepadEngine.isSimulating) return;
       controllerView.setLayout(layout);
       controllerView.update(state);
 
@@ -89,6 +93,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   gamepadEngine.start();
+
+  // Listen for native background XInput frames from Main Process (immune to focus/blur)
+  if (window.overlayAPI && window.overlayAPI.onInputFrame) {
+    window.overlayAPI.onInputFrame((frame) => {
+      if (gamepadEngine.isSimulating) return;
+      nativeInputActive = true;
+      const effectiveLayout = currentLayout === 'auto' ? (frame.type || 'xbox') : currentLayout;
+      controllerView.setLayout(effectiveLayout);
+      controllerView.update(frame);
+
+      if (!detectedBadge.classList.contains('connected')) {
+        detectedBadge.classList.add('connected');
+        detectedBadge.textContent = `${effectiveLayout.toUpperCase()} READY`;
+        detectedBadge.title = frame.id || 'Active Gamepad';
+      }
+    });
+  }
+
+  if (window.overlayAPI && window.overlayAPI.onGamepadStatus) {
+    window.overlayAPI.onGamepadStatus((status) => {
+      if (status.source === 'native-xinput') {
+        nativeInputActive = status.connected;
+      } else if (nativeInputActive) {
+        return;
+      }
+      if (status.connected) {
+        detectedBadge.classList.add('connected');
+        const layoutLabel = (status.layout || 'xbox').toUpperCase();
+        detectedBadge.textContent = `${layoutLabel} READY`;
+        detectedBadge.title = status.id || 'Active Gamepad';
+      } else if (!gamepadEngine.getActiveGamepad()) {
+        detectedBadge.classList.remove('connected');
+        detectedBadge.textContent = 'DISCONNECTED';
+      }
+    });
+  }
 
   // Opacity handling
   function applyOpacity(val, notify = false, persist = true) {
@@ -272,8 +312,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (window.overlayAPI && window.overlayAPI.sendGamepadStatus) {
         window.overlayAPI.sendGamepadStatus({
-          connected: false,
-          id: 'None',
+          connected: nativeInputActive,
+          id: nativeInputActive ? 'Xbox Controller' : 'None',
+          source: nativeInputActive ? 'native-xinput' : 'browser',
           layout: gamepadEngine.getEffectiveLayout(),
           isSimulating: false
         });
@@ -332,6 +373,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.overlayAPI.sendGamepadStatus({
           connected: true,
           id: 'Virtual Demo Controller',
+          source: 'simulator',
           layout: gamepadEngine.getEffectiveLayout(),
           isSimulating: true
         });

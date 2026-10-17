@@ -7,9 +7,13 @@ const requiredFiles = [
   'src/main/settings.js',
   'src/main/server.js',
   'src/main/preload.js',
+  'src/main/xinput-service.js',
   'src/server/public/index.html',
   'src/server/public/style.css',
   'src/server/public/dashboard.js',
+  'src/control-center/index.html',
+  'src/control-center/style.css',
+  'src/control-center/control-center.js',
   'src/renderer/index.html',
   'src/renderer/css/style.css',
   'src/renderer/js/gamepad.js',
@@ -35,7 +39,7 @@ if (missing > 0) {
 
 // Check syntax of JavaScript files
 console.log('\n--- Syntax Check ---');
-const jsFiles = ['src/main/main.js', 'src/main/preload.js', 'src/renderer/js/app.js'];
+const jsFiles = ['src/main/main.js', 'src/main/preload.js', 'src/main/xinput-service.js', 'src/renderer/js/app.js', 'src/control-center/control-center.js'];
 for (const file of jsFiles) {
   try {
     const code = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');

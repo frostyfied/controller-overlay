@@ -5,9 +5,36 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "web": "node src/server/standalone.js",
-    "obs": "node src/server/standalone.js",
-    "test": "node test/sanity-check.js && node test/test-gamepad.js && node test/test-controller-view.js && node test/test-toolbar-mode.js && node test/test-settings.js && node test/test-server.js"
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis",
+    "test": "node test/sanity-check.js && node test/test-gamepad.js && node test/test-controller-view.js && node test/test-toolbar-mode.js && node test/test-settings.js"
+  },
+  "build": {
+    "appId": "com.frost.controlleroverlay",
+    "productName": "Controller Overlay",
+    "asarUnpack": [
+      "src/main/xinput-bridge.exe"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    }
   },
   "keywords": [
     "controller",
@@ -21,7 +48,8 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^44.9.0"
+    "electron": "^44.9.0",
+    "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "ws": "^8.22.0"
