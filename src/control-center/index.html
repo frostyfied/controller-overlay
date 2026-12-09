@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Controller Overlay - Control Center</title>
   <link rel="stylesheet" href="style.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="dashboard-wrapper">
@@ -15,13 +12,13 @@
     <header class="dash-header">
       <div class="brand">
         <span class="brand-dot"></span>
-        <h1 class="brand-title">CONTROLLER OVERLAY</h1>
-        <span class="brand-tag">CONTROL CENTER</span>
+        <h1 class="brand-title">Controller Overlay</h1>
+        <span class="brand-tag">SETTINGS</span>
       </div>
 
       <div class="status-indicator">
         <span id="conn-dot" class="conn-dot online"></span>
-        <span id="conn-text" class="conn-text">OVERLAY CONNECTED</span>
+        <span id="conn-text" class="conn-text">OVERLAY ACTIVE</span>
       </div>
     </header>
 
@@ -30,7 +27,7 @@
       <div class="lock-card" id="lock-toggle-card">
         <div class="lock-info">
           <div class="lock-status-badge" id="lock-badge">SETUP MODE</div>
-          <h2 class="lock-heading" id="lock-heading">Overlay Is Interactive (Setup Mode)</h2>
+          <h2 class="lock-heading" id="lock-heading">Click-through is off</h2>
           <p class="lock-subtext" id="lock-desc">
             Clicks are currently intercepted on the overlay so you can position and resize it. Click below to lock it into click-through mode for Rocket League or any other game.
           </p>
@@ -49,7 +46,7 @@
       <section class="dash-card mirror-card">
         <div class="card-header">
           <div class="card-title">
-            <span class="icon">🎮</span> LIVE INPUT MIRROR
+          Controller preview
           </div>
           <span id="mirror-status" class="badge">DISCONNECTED</span>
         </div>
@@ -70,9 +67,8 @@
       <section class="dash-card controls-card">
         <div class="card-header">
           <div class="card-title">
-            <span class="icon">⚡</span> OVERLAY SETTINGS
+          Appearance &amp; layout
           </div>
-          <span class="badge badge-accent">NATIVE IPC (0ms)</span>
         </div>
 
         <!-- Opacity Setting -->
@@ -112,16 +108,16 @@
           </div>
           <div class="button-toggle-group">
             <button class="toggle-btn active" data-skin="white" id="btn-skin-white">
-              <span class="toggle-title">WHITE</span>
-              <span class="toggle-desc">GamepadViewer Authentic White Edition</span>
+              <span class="toggle-title">Light</span>
+              <span class="toggle-desc">Light controller finish</span>
             </button>
             <button class="toggle-btn" data-skin="dark" id="btn-skin-dark">
-              <span class="toggle-title">DARK</span>
-              <span class="toggle-desc">GamepadViewer Matte Black Edition</span>
+              <span class="toggle-title">Dark</span>
+              <span class="toggle-desc">Matte black finish</span>
             </button>
             <button class="toggle-btn" data-skin="cyber" id="btn-skin-cyber">
-              <span class="toggle-title">CYBER HUD</span>
-              <span class="toggle-desc">Futuristic Sci-Fi Neon + Analog Meters</span>
+              <span class="toggle-title">Accent</span>
+              <span class="toggle-desc">Colorful button highlights</span>
             </button>
           </div>
         </div>
@@ -132,9 +128,9 @@
             <span class="setting-label">BUTTON LAYOUT</span>
           </div>
           <div class="segment-pill-group">
-            <button class="seg-btn active" data-layout="auto">AUTO-DETECT</button>
+            <button class="seg-btn active" data-layout="auto">Auto</button>
             <button class="seg-btn" data-layout="xbox">XBOX</button>
-            <button class="seg-btn" data-layout="playstation">PLAYSTATION</button>
+            <button class="seg-btn" data-layout="playstation">PlayStation</button>
           </div>
         </div>
 
@@ -144,8 +140,8 @@
             <span class="setting-label">WINDOW STYLE</span>
           </div>
           <div class="segment-pill-group">
-            <button class="seg-btn active" data-border="clean" id="btn-style-clean">CLEAN (NO BORDERS / FLOATING)</button>
-            <button class="seg-btn" data-border="boxed" id="btn-style-boxed">BOXED FRAME</button>
+            <button class="seg-btn active" data-border="clean" id="btn-style-clean">Clean</button>
+            <button class="seg-btn" data-border="boxed" id="btn-style-boxed">Framed</button>
           </div>
         </div>
       </section>
@@ -155,8 +151,7 @@
     <!-- Quick Tips Footer -->
     <footer class="dash-footer">
       <div class="footer-tip">
-        <span class="icon">💡</span>
-        <span>Closing this window hides it to your <strong>System Tray</strong>. The overlay HUD keeps running over your game.</span>
+        <span>The overlay stays active when this window is hidden to the system tray.</span>
       </div>
       <button id="btn-hide-to-tray" class="btn-secondary">HIDE TO TRAY</button>
     </footer>

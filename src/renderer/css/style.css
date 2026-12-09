@@ -1,20 +1,20 @@
 :root {
   --overlay-opacity: 0.95;
-  --bg-hud: rgba(10, 14, 22, 0.85);
-  --bg-card: rgba(18, 24, 38, 0.65);
-  --border-neon: rgba(0, 230, 255, 0.3);
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --neon-cyan: #00f2fe;
-  --neon-purple: #9d4edd;
-  --neon-green: #00f59b;
-  --neon-red: #ff3366;
-  --neon-yellow: #ffbe0b;
-  --neon-blue: #3a86ff;
-  --neon-pink: #ff007f;
-  --text-main: #f0f6fc;
-  --text-muted: #8b9bb4;
-  --font-display: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg-hud: rgba(23, 26, 31, 0.96);
+  --bg-card: rgba(30, 34, 40, 0.92);
+  --border-neon: rgba(151, 181, 224, 0.28);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --neon-cyan: #a7c5f2;
+  --neon-purple: #b7a6d8;
+  --neon-green: #8fc9a7;
+  --neon-red: #e58b8b;
+  --neon-yellow: #e2bd7d;
+  --neon-blue: #8ab4f8;
+  --neon-pink: #d7a5bb;
+  --text-main: #f0f2f5;
+  --text-muted: #a1a8b1;
+  --font-display: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
 }
 
 * {
@@ -732,3 +732,67 @@ body.mode-locked .controller-stage {
   filter: drop-shadow(0 0 16px var(--neon-yellow));
 }
 .cyber-skin .btn-y.active .btn-text { fill: #050a12; }
+
+/* Refined desktop HUD toolbar */
+.setup-header {
+  border-color: var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(16px);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--neon-green);
+  box-shadow: 0 0 0 3px rgba(143, 201, 167, 0.12);
+  animation: none;
+}
+
+.title {
+  font-size: 11px;
+  letter-spacing: 0.055em;
+  text-shadow: none;
+}
+
+.pill-btn, .action-btn, .icon-btn { font-family: var(--font-body); letter-spacing: 0; }
+
+.pill-btn.active {
+  background: rgba(138, 180, 248, 0.18);
+  color: #dce9fc;
+  box-shadow: none;
+}
+
+.skin-group .pill-btn.active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #171a1f;
+  box-shadow: none;
+}
+
+.action-btn {
+  border-color: rgba(138, 180, 248, 0.45);
+  background: rgba(138, 180, 248, 0.16);
+  color: #dce9fc;
+  box-shadow: none;
+}
+
+.action-btn:hover {
+  transform: none;
+  background: rgba(138, 180, 248, 0.27);
+  box-shadow: none;
+}
+
+.sim-btn.active { box-shadow: none; }
+.icon-btn { border-radius: 5px; }
+
+.hud-toast {
+  border-color: var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

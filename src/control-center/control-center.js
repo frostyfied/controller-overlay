@@ -53,17 +53,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (currentState.isLocked) {
       lockCard.classList.add('locked');
       lockBadge.textContent = 'LOCKED (CLICK-THROUGH ACTIVE)';
-      lockHeading.textContent = 'Gaming Click-Through Active';
-      lockDesc.textContent = 'Clicks pass directly to your game without interruption. Click below to unlock if you want to reposition or resize the overlay.';
+      lockHeading.textContent = 'Click-through is on';
+      lockDesc.textContent = 'The overlay passes mouse input through to your game. Unlock it to move or resize the controller.';
       btnLockIcon.textContent = '🔓';
-      btnLockText.textContent = 'UNLOCK (SETUP MODE)';
+      btnLockText.textContent = 'Unlock overlay';
     } else {
       lockCard.classList.remove('locked');
       lockBadge.textContent = 'SETUP MODE';
-      lockHeading.textContent = 'Overlay Is Interactive (Setup Mode)';
-      lockDesc.textContent = 'Clicks are currently intercepted on the overlay so you can position and resize it. Click below to lock it into click-through mode for Rocket League or any other game.';
+      lockHeading.textContent = 'Click-through is off';
+      lockDesc.textContent = 'The overlay can receive mouse input. Turn on click-through before switching to your game.';
       btnLockIcon.textContent = '🔒';
-      btnLockText.textContent = 'ENABLE GAME CLICK-THROUGH';
+      btnLockText.textContent = 'Enable click-through';
     }
 
     // Update Opacity
